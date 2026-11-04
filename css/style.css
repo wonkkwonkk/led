@@ -458,7 +458,7 @@ button.link:hover { color: #4a5561; background: transparent; }
 .room-on { color: #1f7a3d; }
 .room-off { color: #b3261e; }
 .room-head .tool-row button { white-space: nowrap; }
-.stu-num { margin-right: auto; white-space: nowrap; }
+.stu-num { display: flex; align-items: center; gap: 6px; margin: 6px 0 4px; white-space: nowrap; }
 .stu-num b { font-variant-numeric: tabular-nums; }
 /* 보드 카드: 배지가 글자 중간에서 꺾이지 않게 */
 .board-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }

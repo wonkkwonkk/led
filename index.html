@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LED 플래카드 설계 시뮬레이터</title>
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -294,11 +294,12 @@
             <button id="adm-board-reload">지금 새로고침</button>
             <button id="adm-test-add">+ 테스트 학생</button>
           </div>
-          <p class="muted small">10초마다 자동으로 새로고침됩니다. 학생이 숫자를 잊으면 카드에 보이는 숫자를 알려 주세요.</p>
+          <p class="muted small">10초마다 자동으로 새로고침됩니다. 학생이 숫자를 잊으면 카드의 [보기]를 눌러 확인해 알려 주세요.
+            테스트 학생은 입장 화면에서 수업 코드를 비우고 별명·숫자만 넣으면 들어갑니다.</p>
           <div id="adm-board" class="board-grid"></div>
         </div>
         <div class="adm-panel" id="ap-set">
-          <p class="muted small">이 수업방에만 적용됩니다. 바꾸면 자동 저장되고, 학생은 새로고침하면 바뀝니다.</p>
+          <p class="muted small">이 수업방에만 적용됩니다. 바꾸면 자동 저장되고, 들어와 있는 학생 화면에도 20초 안에 반영됩니다.</p>
           <div id="adm-settings"></div>
         </div>
         <div class="adm-panel" id="ap-rubric">
@@ -338,6 +339,6 @@
   </div>
 </div>
 
-<script type="module" src="js/app.js?v=2"></script>
+<script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>
