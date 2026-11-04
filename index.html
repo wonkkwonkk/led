@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LED 플래카드 설계 시뮬레이터</title>
+<link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+
+<!-- 입장 -->
+<div id="login-modal" class="modal">
+  <div class="modal-box login-box">
+    <h1>LED 플래카드 설계 시뮬레이터</h1>
+    <div class="login-row">
+      <input id="login-code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="수업 코드 6자리 (선생님이 알려줌)">
+    </div>
+    <div class="login-row">
+      <input id="login-nick" maxlength="20" autocomplete="off" placeholder="별명">
+    </div>
+    <div class="login-row">
+      <input id="login-num" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="나만 아는 숫자 4자리">
+    </div>
+    <p class="muted small login-note">실명·학번 대신 <b>별명</b>을 써 주세요. 숫자는 휴대폰 비밀번호와 <b>다르게</b> 정하세요.<br>
+      다음 시간에도 같은 별명·숫자로 들어오면 이어서 할 수 있어요.</p>
+    <p id="login-err" class="warn"></p>
+    <button id="login-btn" class="primary big">시작하기</button>
+    <button id="login-admin" class="admin-entry">관리자(교사)용</button>
+    <p id="login-credit" class="credit"></p>
+  </div>
+</div>
+
+<div id="readonly-banner" class="hidden"></div>
+
+<!-- 본 화면 -->
+<div id="app" class="hidden">
+  <header>
+    <span class="logo-wrap">
+      <span class="logo">LED 플래카드 시뮬레이터</span>
+      <span id="header-credit" class="credit-mini"></span>
+    </span>
+    <nav>
+      <button class="tab-btn" data-tab="case">케이스</button>
+      <button class="tab-btn" data-tab="circuit">회로</button>
+      <button class="tab-btn" data-tab="design">도안</button>
+      <button class="tab-btn" data-tab="order">조립 순서</button>
+      <button class="tab-btn" data-tab="preview">미리보기</button>
+    </nav>
+    <span class="head-right">
+      <span id="cloud-dot" class="cloud-dot off" title="이 기기에만 저장됩니다"></span>
+      <span id="student-badge"></span>
+      <button id="header-admin" class="link" title="교사용">관리자</button>
+    </span>
+  </header>
+
+  <!-- 케이스 탭 -->
+  <section id="tab-case" class="tab-panel">
+    <aside class="panel-left">
+      <h3>조각 치수 입력 <button class="faq-btn" data-faqtab="case">?</button></h3>
+      <p class="muted small">재단할 우드락 조각의 치수(cm)를 정하세요.<br>재료 두께를 잊지 마세요!</p>
+      <div class="dim-group">
+        <label>뒷면 (1장)</label>
+        <div><input id="in-back-w" type="number" step="0.1" placeholder="가로"> × <input id="in-back-h" type="number" step="0.1" placeholder="세로"></div>
+        <label>좌·우 옆면 (2장)</label>
+        <div><input id="in-side-w" type="number" step="0.1" placeholder="가로"> × <input id="in-side-h" type="number" step="0.1" placeholder="세로"></div>
+        <label>위·아랫면 (2장)</label>
+        <div><input id="in-tb-w" type="number" step="0.1" placeholder="가로"> × <input id="in-tb-h" type="number" step="0.1" placeholder="세로"></div>
+      </div>
+      <div id="predict-row" class="predict-box">
+        <label>조립하면 완성 크기가 얼마가 될까요? <small class="muted">가로 × 높이 × 깊이(세로)</small></label>
+        <div><input id="in-pre-w" type="number" step="0.1" placeholder="가로"> × <input id="in-pre-h" type="number" step="0.1" placeholder="높이"> × <input id="in-pre-d" type="number" step="0.1" placeholder="깊이(세로)"></div>
+        <p id="predict-hint" class="warn small"></p>
+      </div>
+      <button id="btn-assemble" class="primary big" disabled>조립하기</button>
+      <div class="tool-row">
+        <label>펼치기 ⟷ 접기</label>
+        <input id="fold-slider" type="range" min="0" max="100" value="100">
+      </div>
+      <div class="tool-row">
+        <button id="btn-section">단면 보기</button>
+        <button id="btn-layout">재단 배치 뷰</button>
+      </div>
+    </aside>
+    <div class="panel-center">
+      <div id="case-canvas"></div>
+      <div id="case-angle" class="angle-badge"></div>
+    </div>
+    <aside class="panel-right">
+      <div id="case-info"><p class="muted">치수를 입력하고 조립해 보세요.</p></div>
+      <h4>설계 일지</h4>
+      <div id="case-log" class="log-list"></div>
+    </aside>
+  </section>
+
+  <!-- 회로 탭 -->
+  <section id="tab-circuit" class="tab-panel">
+    <aside class="panel-left">
+      <h3>회로 <button class="faq-btn" data-faqtab="circuit">?</button></h3>
+      <div id="circ-mode" class="tools">
+        <button data-cm="lab" class="active">회로 실험실</button>
+        <button data-cm="placard">플래카드에 설치</button>
+      </div>
+      <div id="lab-guide" class="props">
+        <b class="small">이렇게 실험해 보세요</b>
+        <p class="small muted">
+        ① LED 1개를 전지에 연결하면?<br>
+        ② 직렬로 2개, 3개… 이으면 밝기는?<br>
+        ③ 병렬로 여러 개 이으면?<br>
+        ④ 전지가 1개(1.5V), 3개(4.5V)라면?<br>
+        ⑤ 동전 전지(CR2032)로 바꾸면 무엇이 달라질까?<span id="guide-adv"><br>
+        ⑥ 저항을 넣으면 무엇이 달라질까?<br>
+        ⑦ 색 LED는 왜 저항이 필요할까?</span></p>
+      </div>
+      <p id="net-hint" class="muted small" style="display:none">케이스를 펼친 전개도 위에 회로를 만들어요.<br>접는 선(보라 점선)을 넘어 테이프를 이어도 돼요.<br><b>LED와 전도성 테이프는 케이스 안쪽</b>에, <b>건전지 홀더는 바깥쪽</b>에 붙입니다. 홀더의 전선만 구멍으로 넣어 안쪽 테이프에 이어요.</p>
+      <h3>부품</h3>
+      <div id="circuit-tools" class="tools">
+        <button data-tool="tape">전도성 테이프</button>
+        <button data-tool="led">LED</button>
+        <button data-tool="res" id="tool-res" style="display:none">저항</button>
+        <button data-tool="holder">건전지 홀더</button>
+        <button data-tool="coin" id="tool-coin" style="display:none">동전 전지</button>
+      </div>
+      <div class="tool-row">
+        <button data-tool="box" id="tool-box">여러 개 고르기</button>
+        <button id="btn-undo" disabled>실행 취소</button>
+        <button id="btn-circuit-reset">처음부터</button>
+      </div>
+      <p id="tool-fact" class="muted small"></p>
+      <p id="tape-hint" class="muted small" style="display:none">파란 점을 차례로 누르면 테이프가 이어져요.<br>빈 곳에서 멈출 때는 [테이프 완료]를 누르세요. (Enter 키도 돼요)</p>
+      <button id="btn-tape-done" class="small-btn" style="display:none">테이프 완료</button>
+      <button id="btn-select-all" class="small-btn" style="display:none">모두 고르기 (Ctrl+A)</button>
+      <div class="tool-row">
+        <button id="btn-3d" class="wide-btn">입체로 보기</button>
+      </div>
+      <div class="tool-row">
+        <label class="small">확대</label>
+        <button id="zoom-out" class="small-btn">−</button>
+        <button id="zoom-in" class="small-btn">+</button>
+        <button id="zoom-fit" class="small-btn">크게 보기</button>
+      </div>
+      <p class="muted small">휠·두 손가락 벌리기로 확대, 빈 곳을 끌면 화면이 움직여요.</p>
+      <div id="circuit-predict-row" class="predict-box">
+        <label>몇 개가 켜질까요?</label>
+        <input id="in-predict-led" type="number" min="0" max="20" placeholder="개수">
+        <p id="circuit-predict-hint" class="warn small"></p>
+      </div>
+      <button id="btn-test" class="primary big">스위치 켜기</button>
+    </aside>
+    <div class="panel-center scrollable">
+      <div id="circuit-wrap">
+        <canvas id="circuit-canvas"></canvas>
+        <div id="float-props" class="hidden"></div>
+      </div>
+    </div>
+    <aside class="panel-right">
+      <div id="circuit-info"></div>
+      <h4>설계 일지</h4>
+      <div id="circuit-log" class="log-list"></div>
+    </aside>
+  </section>
+
+  <!-- 도안 탭 -->
+  <section id="tab-design" class="tab-panel">
+    <aside class="panel-left">
+      <h3>도안 <button class="faq-btn" data-faqtab="design">?</button></h3>
+      <div class="dim-group">
+        <div class="upload-box">
+          <div class="upload-title">이미지 파일 업로드</div>
+          <label class="upload-btn" for="d-img-file">파일 선택하기</label>
+          <input type="file" id="d-img-file" accept="image/png,image/jpeg,image/webp" hidden>
+          <p class="upload-hint" id="d-img-hint"></p>
+        </div>
+        <div id="d-img-status"></div>
+        <div id="d-letter-list"></div>
+        <button id="d-letter-add" class="small-btn hidden">+ 글자 추가</button>
+        <div id="d-drawing-sec">
+        <label>그림 (직접 그리기)</label>
+        <div id="design-modes" class="tools">
+          <button data-m="move" class="active">선택·이동</button>
+          <button data-m="draw">그리기</button>
+          <button data-m="erase">획 지우개</button>
+        </div>
+        <div class="d-row">붓 굵기 <input id="d-brush" type="range" min="0.4" max="1.5" step="0.05" value="0.8" class="w8"></div>
+        <div class="d-row">
+          <button id="d-undo" class="small-btn">한 획 되돌리기</button>
+          <button id="d-clear" class="small-btn">그림 지우기</button>
+        </div>
+      </div>
+      <p class="muted small">글자는 드래그로 옮기고,<br>그림은 [그리기]를 누른 뒤 마우스로 그려요.</p>
+      </div>
+    </aside>
+    <div class="panel-center scrollable">
+      <canvas id="design-canvas"></canvas>
+    </div>
+    <aside class="panel-right">
+      <div id="design-info"></div>
+    </aside>
+  </section>
+
+  <!-- 조립 순서 탭 -->
+  <section id="tab-order" class="tab-panel">
+    <aside class="panel-left wide">
+      <h3>작업 카드 <button class="faq-btn" data-faqtab="order">?</button></h3>
+      <div id="order-pool"></div>
+    </aside>
+    <div class="panel-center scrollable order-center">
+      <div class="order-cols">
+        <div class="order-left">
+          <h3>내가 정한 순서</h3>
+          <div id="order-seq"></div>
+          <div class="tool-row">
+            <button id="btn-order-prev" disabled>이전 단계</button>
+            <button id="btn-order-next" disabled>다음 단계</button>
+            <button id="btn-order-reset">처음부터</button>
+          </div>
+          <div id="order-result"></div>
+        </div>
+        <div class="order-right">
+          <canvas id="order-canvas" width="540" height="330"></canvas>
+        </div>
+      </div>
+      <!-- 팁·안전 경고는 화면 전체 폭으로 넓게 -->
+      <div id="order-tip"></div>
+      <h4>설계 일지</h4>
+      <div id="order-log" class="log-list"></div>
+    </div>
+  </section>
+
+  <!-- 미리보기 탭 -->
+  <section id="tab-preview" class="tab-panel">
+    <div class="panel-center">
+      <h3 class="preview-title">완성 모습 미리보기 <button class="faq-btn" data-faqtab="preview">?</button></h3>
+      <div class="tool-row" style="justify-content:center">
+        <button id="pv-switch" class="small-btn">스위치 끄기</button>
+        <button id="pv-3d" class="small-btn">입체로 보기</button>
+      </div>
+      <canvas id="preview-canvas"></canvas>
+      <div id="preview-msg"></div>
+    </div>
+  </section>
+</div>
+
+<!-- 도움말 -->
+<div id="faq-modal" class="modal hidden">
+  <div class="modal-box">
+    <button id="faq-close" class="close-x">✕</button>
+    <h2>도움말</h2>
+    <details id="faq-rubric-box"><summary>평가 기준 보기</summary><div id="faq-rubric"></div></details>
+    <details id="faq-mat-box"><summary>재료·도구 카드</summary><div id="faq-materials" class="mat-grid"></div></details>
+    <input id="faq-search" placeholder="궁금한 것을 검색해 보세요 (예: 배점, 크기, LED)">
+    <div id="faq-list"></div>
+  </div>
+</div>
+
+<!-- 재단 배치 -->
+<div id="layout-modal" class="modal hidden">
+  <div class="modal-box">
+    <button id="layout-close" class="close-x">✕</button>
+    <h2>우드락 재단 배치</h2>
+    <p id="layout-msg" class="muted"></p>
+    <canvas id="layout-canvas"></canvas>
+  </div>
+</div>
+
+<!-- 관리자 -->
+<div id="admin-modal" class="modal hidden">
+  <div class="modal-box admin-box">
+    <button id="adm-close" class="close-x">✕</button>
+    <h2>관리자 모드</h2>
+    <div id="adm-pin-gate" class="hidden">
+      <p id="adm-pin-msg">관리자 PIN을 입력하세요.</p>
+      <input id="adm-pin" type="password" autocomplete="off" placeholder="PIN">
+      <input id="adm-pin2" type="password" autocomplete="off" placeholder="PIN 한 번 더" class="hidden">
+      <button id="adm-pin-btn" class="primary">확인</button>
+      <p id="adm-pin-err" class="warn"></p>
+    </div>
+    <div id="adm-content" class="hidden">
+      <div class="room-bar">
+        <div id="adm-rooms"></div>
+        <button id="adm-room-new" class="primary">+ 새 수업방</button>
+      </div>
+      <div id="adm-room-body" class="hidden">
+        <div id="adm-room-head" class="room-head"></div>
+        <nav id="adm-tabs">
+          <button data-at="board" class="active">실시간 보드</button>
+          <button data-at="set">수업 설정</button>
+          <button data-at="rubric">평가 기준</button>
+          <button data-at="faq">FAQ·문구</button>
+          <button data-at="pin">관리자 PIN</button>
+        </nav>
+        <div class="adm-panel active" id="ap-board">
+          <div class="tool-row">
+            <b id="adm-board-count"></b>
+            <button id="adm-board-reload">지금 새로고침</button>
+            <button id="adm-test-add">+ 테스트 학생</button>
+          </div>
+          <p class="muted small">10초마다 자동으로 새로고침됩니다. 학생이 숫자를 잊으면 카드에 보이는 숫자를 알려 주세요.</p>
+          <div id="adm-board" class="board-grid"></div>
+        </div>
+        <div class="adm-panel" id="ap-set">
+          <p class="muted small">이 수업방에만 적용됩니다. 바꾸면 자동 저장되고, 학생은 새로고침하면 바뀝니다.</p>
+          <div id="adm-settings"></div>
+        </div>
+        <div class="adm-panel" id="ap-rubric">
+          <p class="muted small">영역·조건·배점을 자유롭게 수정하세요. 학생에게는 도움말의 [평가 기준 보기]로 보입니다.</p>
+          <div id="adm-rubric"></div>
+          <button id="adm-rubric-add">+ 평가 영역 추가</button>
+        </div>
+        <div class="adm-panel" id="ap-faq">
+          <div id="adm-faq"></div>
+          <button id="adm-faq-add">+ 항목 추가</button>
+          <details class="adm-sub">
+            <summary>재료·도구 카드 문구 편집 (도움말에 표시)</summary>
+            <div id="adm-mats"></div>
+            <button id="adm-mat-add">+ 카드 추가</button>
+          </details>
+          <details class="adm-sub">
+            <summary>조립 순서 팁·안전 문구 편집</summary>
+            <p class="muted small">비워 두면 기본 문구가 쓰입니다. 굵게는 &lt;b&gt;굵게&lt;/b&gt;, 줄바꿈은 &lt;br&gt;.</p>
+            <div id="adm-otips"></div>
+          </details>
+        </div>
+        <div class="adm-panel" id="ap-pin">
+          <h4>관리자 PIN 바꾸기</h4>
+          <p class="muted small">모든 수업방에 같은 PIN 하나를 씁니다. 6자 이상(숫자+글자)으로 정하세요.</p>
+          <div class="tool-row">
+            <input id="adm-newpin" type="password" autocomplete="off" placeholder="새 PIN">
+            <input id="adm-newpin2" type="password" autocomplete="off" placeholder="새 PIN 한 번 더">
+            <button id="adm-pin-change">바꾸기</button>
+          </div>
+          <h4>이 창에서 나가기</h4>
+          <p class="muted small">PIN은 이 탭을 닫으면 잊혀집니다. 공용 컴퓨터라면 다 쓴 뒤 눌러 주세요.</p>
+          <button id="adm-logout">관리자 잠그기</button>
+        </div>
+      </div>
+      <div id="adm-savebar"><span id="adm-save-status" class="save-status"></span></div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js?v=2"></script>
+</body>
+</html>
