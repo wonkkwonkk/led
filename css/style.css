@@ -467,3 +467,13 @@ button.link:hover { color: #4a5561; background: transparent; }
 .stu-head .tab-badge, .stu-head .status-badge, .stu-head .small { white-space: nowrap; }
 .stu-btns { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .stu-btns button { white-space: nowrap; }
+
+/* 가려진 칸 + [보기] */
+#adm-pin-gate .pin-wrap { display: flex; max-width: 320px; margin: 6px 0; }
+.pin-wrap .eye { white-space: nowrap; }
+.nn-box { max-width: 420px; }
+.nn-box h3 { margin-bottom: 10px; }
+/* 수업 코드 도구 */
+.code-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.code-tools button, .code-daily { white-space: nowrap; }
+.code-daily { display: inline-flex; gap: 4px; align-items: center; color: var(--ink); }

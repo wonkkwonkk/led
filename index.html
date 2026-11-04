@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LED 플래카드 설계 시뮬레이터</title>
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 
@@ -269,8 +269,8 @@
     <h2>관리자 모드</h2>
     <div id="adm-pin-gate" class="hidden">
       <p id="adm-pin-msg">관리자 PIN을 입력하세요.</p>
-      <input id="adm-pin" type="password" autocomplete="off" placeholder="PIN">
-      <input id="adm-pin2" type="password" autocomplete="off" placeholder="PIN 한 번 더" class="hidden">
+      <span class="pin-wrap"><input id="adm-pin" type="password" autocomplete="off" placeholder="PIN"><button type="button" class="small-btn eye" data-for="adm-pin">보기</button></span>
+      <span class="pin-wrap"><input id="adm-pin2" type="password" autocomplete="off" placeholder="PIN 한 번 더" class="hidden"></span>
       <button id="adm-pin-btn" class="primary">확인</button>
       <p id="adm-pin-err" class="warn"></p>
     </div>
@@ -323,10 +323,11 @@
         </div>
         <div class="adm-panel" id="ap-pin">
           <h4>관리자 PIN 바꾸기</h4>
-          <p class="muted small">모든 수업방에 같은 PIN 하나를 씁니다. 6자 이상(숫자+글자)으로 정하세요.</p>
+          <p class="muted small">모든 수업방에 같은 PIN 하나를 씁니다. 6자 이상(숫자+글자)으로 정하세요.
+            지금 PIN은 서버에 알아볼 수 없는 형태로만 저장돼서 다시 보여 드릴 수 없어요. 잊었으면 새 PIN으로 바꾸세요.</p>
           <div class="tool-row">
-            <input id="adm-newpin" type="password" autocomplete="off" placeholder="새 PIN">
-            <input id="adm-newpin2" type="password" autocomplete="off" placeholder="새 PIN 한 번 더">
+            <span class="pin-wrap"><input id="adm-newpin" type="password" autocomplete="off" placeholder="새 PIN"><button type="button" class="small-btn eye" data-for="adm-newpin">보기</button></span>
+            <span class="pin-wrap"><input id="adm-newpin2" type="password" autocomplete="off" placeholder="새 PIN 한 번 더"><button type="button" class="small-btn eye" data-for="adm-newpin2">보기</button></span>
             <button id="adm-pin-change">바꾸기</button>
           </div>
           <h4>이 창에서 나가기</h4>
@@ -339,6 +340,17 @@
   </div>
 </div>
 
-<script type="module" src="js/app.js?v=4"></script>
+<!-- 별명·숫자 (관리자: 테스트 학생 만들기 / 바꾸기) -->
+<div id="nn-modal" class="modal hidden">
+  <div class="modal-box nn-box">
+    <h3 id="nn-title"></h3>
+    <label class="adm-row"><span>별명 (20자 이하)</span><input id="nn-nick" maxlength="20" autocomplete="off"></label>
+    <label class="adm-row"><span>숫자 4자리</span><span class="pin-wrap"><input id="nn-num" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button type="button" class="small-btn eye" data-for="nn-num">보기</button></span></label>
+    <p id="nn-err" class="warn"></p>
+    <div class="tool-row"><button id="nn-ok" class="primary">확인</button><button id="nn-cancel">취소</button></div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>
