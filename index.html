@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LED 플래카드 설계 시뮬레이터</title>
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
@@ -286,16 +286,15 @@
           <button data-at="set">수업 설정</button>
           <button data-at="rubric">평가 기준</button>
           <button data-at="faq">FAQ·문구</button>
-          <button data-at="pin">관리자 PIN</button>
+          <button data-at="pin">관리자·테스트 계정</button>
         </nav>
         <div class="adm-panel active" id="ap-board">
           <div class="tool-row">
             <b id="adm-board-count"></b>
             <button id="adm-board-reload">지금 새로고침</button>
-            <button id="adm-test-add">+ 테스트 학생</button>
           </div>
           <p class="muted small">10초마다 자동으로 새로고침됩니다. 학생이 숫자를 잊으면 카드의 [보기]를 눌러 확인해 알려 주세요.
-            테스트 학생은 입장 화면에서 수업 코드를 비우고 별명·숫자만 넣으면 들어갑니다.</p>
+            테스트 계정은 [관리자·테스트 계정] 탭에서 만듭니다.</p>
           <div id="adm-board" class="board-grid"></div>
         </div>
         <div class="adm-panel" id="ap-set">
@@ -322,6 +321,11 @@
           </details>
         </div>
         <div class="adm-panel" id="ap-pin">
+          <h4>테스트 계정 (모든 수업방 공통)</h4>
+          <p class="muted small">시연·확인용 계정입니다. 수업 코드를 비우고 별명·숫자만 넣으면 '시연·확인용' 방으로,
+            어느 수업방 코드와 함께 넣으면 그 방으로 들어갑니다(입장이 닫혀 있어도 됨). 보드에는 '테스트'로 표시돼요.</p>
+          <div id="adm-testers"></div>
+          <button id="adm-tester-add">+ 테스트 계정</button>
           <h4>관리자 PIN 바꾸기</h4>
           <p class="muted small">모든 수업방에 같은 PIN 하나를 씁니다. 6자 이상(숫자+글자)으로 정하세요.
             지금 PIN은 서버에 알아볼 수 없는 형태로만 저장돼서 다시 보여 드릴 수 없어요. 잊었으면 새 PIN으로 바꾸세요.</p>
@@ -331,7 +335,7 @@
             <button id="adm-pin-change">바꾸기</button>
           </div>
           <h4>이 창에서 나가기</h4>
-          <p class="muted small">PIN은 이 탭을 닫으면 잊혀집니다. 공용 컴퓨터라면 다 쓴 뒤 눌러 주세요.</p>
+          <p class="muted small">PIN은 관리자 창을 닫거나 새로고침하면 잊혀져서 다시 물어봅니다. 자리를 뜰 때 바로 잠그려면 누르세요.</p>
           <button id="adm-logout">관리자 잠그기</button>
         </div>
       </div>
@@ -351,6 +355,6 @@
   </div>
 </div>
 
-<script type="module" src="js/app.js?v=5"></script>
+<script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>

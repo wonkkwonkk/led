@@ -477,3 +477,10 @@ button.link:hover { color: #4a5561; background: transparent; }
 .code-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
 .code-tools button, .code-daily { white-space: nowrap; }
 .code-daily { display: inline-flex; gap: 4px; align-items: center; color: var(--ink); }
+
+/* 테스트 계정 목록 */
+#adm-testers { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.tester-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe; }
+.tester-row > b { min-width: 80px; }
+.tester-row .stu-num { margin: 0; }
